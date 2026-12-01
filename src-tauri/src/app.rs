@@ -11,7 +11,6 @@ use chatty_core::model::{Account, Attachment, BackendEvent, Message, Page, Prese
 use chatty_core::{App, AppInfo};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
-use tauri_plugin_notification::NotificationExt;
 
 pub struct AppState {
     app: Arc<App>,
@@ -108,16 +107,49 @@ struct ChatEvent<'a> {
     sound: bool,
 }
 
+#[derive(Clone, Serialize)]
+struct OpenSpace {
+    account: String,
+    space: String,
+}
+
+/// OS-Benachrichtigung über notify-rust statt Tauri-Plugin: das Plugin meldet auf dem Desktop keinen Klick.
+/// Eigener Thread, weil Anzeigen kurz blockiert (D-Bus/WinRT) und danach auf Klick oder Schließen gewartet
+/// wird. Klick auf den Text (Linux, macOS) oder „Öffnen“ (alle) holt das Hauptfenster nach vorn und öffnet
+/// den Space.
+fn notify(handle: AppHandle, n: chatty_core::Notification) {
+    std::thread::spawn(move || {
+        let shown = notify_rust::Notification::new()
+            .appname("chatty")
+            .summary(&n.title)
+            .body(&n.body)
+            .action("default", "Öffnen")
+            .show();
+        if let Ok(h) = shown {
+            h.wait_for_action(|action| {
+                if action != "default" {
+                    return;
+                }
+                if let Some(w) = handle.get_webview_window("main") {
+                    let _ = w.show();
+                    let _ = w.unminimize();
+                    let _ = w.set_focus();
+                }
+                let open = OpenSpace {
+                    account: n.account,
+                    space: n.space_id,
+                };
+                let _ = handle.emit_to("main", "open-space", open);
+            });
+        }
+    });
+}
+
 async fn event_loop(handle: AppHandle, app: Arc<App>, mut rx: chatty_core::app::Events) {
     while let Some((account, mut event)) = rx.recv().await {
         let alert = app.handle_event(&account, &mut event);
         if let Some(n) = alert.notification {
-            let _ = handle
-                .notification()
-                .builder()
-                .title(n.title)
-                .body(n.body)
-                .show();
+            notify(handle.clone(), n);
         }
         let _ = handle.emit(
             "chat-event",

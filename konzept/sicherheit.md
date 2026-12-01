@@ -90,6 +90,13 @@ Typ-Whitelist. Native liest die Zwischenablage nur bei Strg+V im Eingabefeld. Di
 Nachrichtentext in die Zwischenablage. Neue Abhängigkeiten (native): `arboard` 3.7.0, `iced_selection` 0.5.0 (MIT, reiner Widget-Code ohne `unsafe`,
 Datei- oder Netzzugriff, gelesen); `cargo audit` ohne neue Funde.
 
+## Nachtrag Klick auf Benachrichtigung (2026-12-01)
+
+Tauri nutzt für OS-Benachrichtigungen `notify-rust` direkt (vorher schon transitiv über das Notification-Plugin,
+das entfällt). Ein Klick liefert nur die Aktion `default` der eigenen Benachrichtigung; Konto und Space kommen
+aus dem Kern, nicht vom Benachrichtigungsdienst, und gehen per `emit_to` nur ans Hauptfenster. Titel und Text
+bleiben ohne Markup (Befund 6).
+
 ## Offen (bewusst nicht umgesetzt)
 
 - **Ereigniskanal unbegrenzt:** Ein Server kann Ereignisse fluten. WebSocket-Limit gesetzt, begrenzter Kanal

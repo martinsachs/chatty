@@ -64,6 +64,12 @@ class Chat {
   async init(only?: string) {
     await this.refreshInfo();
     await listen<ChatEvent>("chat-event", (e) => this.onEvent(e.payload));
+    // Klick auf eine OS-Benachrichtigung (nur ans Hauptfenster gesendet).
+    if (!only) {
+      await listen<{ account: string; space: string }>("open-space", (e) =>
+        this.openSpace(e.payload.account, e.payload.space),
+      );
+    }
     for (const a of this.accounts) if (!only || a.id === only) await this.loadSpaces(a.id);
   }
 

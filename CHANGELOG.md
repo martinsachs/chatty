@@ -1,5 +1,11 @@
 # Änderungen
 
+## Unveröffentlicht
+
+**Neu** (beide Varianten)
+- Klick auf eine Desktop-Benachrichtigung holt chatty nach vorn und öffnet den Chat der Nachricht
+  (Windows: Knopf „Öffnen“).
+
 ## 0.2.6 – 2026-11-26
 
 **Neu** (beide Varianten)

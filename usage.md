@@ -138,7 +138,7 @@ Formatierung: `**fett**` bzw. `*fett*`, `_kursiv_`, `~durchgestrichen~`, `` `Cod
 ### Popups
 
 - **Desktop-Benachrichtigung** bei Direktnachrichten und Erwähnungen, wenn der Chat nicht gerade
-  sichtbar ist.
+  sichtbar ist. Klick darauf (Windows: Knopf **Öffnen**) holt chatty nach vorn und öffnet den Chat.
 - **Hinweis im Fenster** (unten rechts) mit **Öffnen**-Knopf, ebenso bei Fehlern.
 - **Eigenes Fenster** je Chat über ⧉.
 

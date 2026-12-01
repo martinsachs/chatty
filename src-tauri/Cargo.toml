@@ -21,7 +21,7 @@ tauri-build = { version = "2", features = [] }
 chatty-core = { path = "core" }
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
-tauri-plugin-notification = "2.8.1"
+notify-rust = "4.19"
 tauri-plugin-dialog = "2.8.4"
 tauri-plugin-updater = "2.14.1"
 tauri-plugin-process = "2.4.0"

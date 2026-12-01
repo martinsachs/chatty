@@ -79,6 +79,9 @@ pub struct AccountInfo {
 pub struct Notification {
     pub title: String,
     pub body: String,
+    /// Ziel beim Klick auf die Benachrichtigung: Konto und Space der Nachricht.
+    pub account: String,
+    pub space_id: String,
 }
 
 /// Vom Kern entschiedene Reaktion auf ein Ereignis; ausführen muss die Oberfläche.
@@ -96,7 +99,7 @@ fn sound_on(cfg: &Config) -> bool {
         .unwrap_or_else(|| SOUND_THEMES.contains(&cfg.theme.as_str()))
 }
 
-fn notification(m: &Message, space: Option<&Space>) -> Notification {
+fn notification(account: &str, m: &Message, space: Option<&Space>) -> Notification {
     let title = match space {
         Some(s) if s.kind == SpaceKind::Channel => format!("{} in {}", m.sender.name, s.name),
         _ => m.sender.name.clone(),
@@ -104,6 +107,8 @@ fn notification(m: &Message, space: Option<&Space>) -> Notification {
     Notification {
         title: crate::model::notification_text(&title),
         body: crate::model::notification_text(&m.text.chars().take(200).collect::<String>()),
+        account: account.into(),
+        space_id: m.space_id.clone(),
     }
 }
 
@@ -299,7 +304,9 @@ impl App {
         }
         let cfg = lock(&self.config);
         Alert {
-            notification: cfg.notifications.then(|| notification(m, space.as_ref())),
+            notification: cfg
+                .notifications
+                .then(|| notification(account, m, space.as_ref())),
             sound: sound_on(&cfg),
         }
     }
@@ -834,9 +841,14 @@ mod tests {
         let mut ev = BackendEvent::MessageCreated {
             message: msg("s1", true),
         };
-        assert!(
-            app.handle_event("a", &mut ev).notification.is_some(),
-            "Erwähnung"
+        let n = app
+            .handle_event("a", &mut ev)
+            .notification
+            .expect("Erwähnung");
+        assert_eq!(
+            (n.account.as_str(), n.space_id.as_str()),
+            ("a", "s1"),
+            "Klickziel"
         );
         app.set_active("a", Some("s1".into())).await;
         assert_eq!(app.handle_event("a", &mut ev), Alert::default(), "sichtbar");

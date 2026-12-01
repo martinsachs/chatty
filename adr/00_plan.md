@@ -119,8 +119,9 @@ Consent-Screen „Intern“, Scopes, OAuth-Client Typ „Desktop“, People API 
   `content-visibility: auto` je Nachricht hält das Rendern billig.
 - Abgelöste Fenster per Hash-Route `#popout/<konto>/<space>`.
 - `keyring` 3.x statt 4.x (bekannte, stabile API).
-- Klick auf eine Desktop-Benachrichtigung fokussiert den Space nicht (vom Notification-Plugin auf
-  dem Desktop nicht unterstützt); der In-App-Hinweis hat dafür einen „Öffnen“-Knopf.
+- Desktop-Benachrichtigungen über `notify-rust` statt Tauri-Notification-Plugin (meldet auf dem Desktop
+  keinen Klick). Klick öffnet den Space und holt das Hauptfenster nach vorn (2026-12-01); Windows meldet
+  nur den Knopf „Öffnen“, nicht den Klick auf den Text.
 - Updater-Schlüssel von Martin erzeugt (2026-11-20, `usage.md` → Releases signieren): öffentlicher
   Schlüssel in `tauri.conf.json`, privater Schlüssel und Passwort nur als GitHub-Secrets.
 

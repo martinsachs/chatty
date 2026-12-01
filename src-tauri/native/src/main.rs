@@ -34,6 +34,22 @@ use crate::prefs::{Prefs, SIDEBAR_DEFAULT, SIDEBAR_MAX, SIDEBAR_MIN, Sort, ZOOMS
 /// Ereignis-Empfänger des Kerns; die Subscription holt ihn einmal ab.
 static EVENTS: OnceLock<Mutex<Option<Events>>> = OnceLock::new();
 
+/// Klick auf eine OS-Benachrichtigung: (Konto, Space).
+type Click = (String, String);
+type ClickChannel = (
+    iced::futures::channel::mpsc::UnboundedSender<Click>,
+    Mutex<Option<iced::futures::channel::mpsc::UnboundedReceiver<Click>>>,
+);
+/// Sender für die Benachrichtigungs-Threads, Empfänger holt die Subscription einmal ab.
+static CLICKS: OnceLock<ClickChannel> = OnceLock::new();
+
+fn clicks() -> &'static ClickChannel {
+    CLICKS.get_or_init(|| {
+        let (tx, rx) = iced::futures::channel::mpsc::unbounded();
+        (tx, Mutex::new(Some(rx)))
+    })
+}
+
 const MESSAGES: Id = Id::new("messages");
 const COMPOSER: Id = Id::new("composer");
 /// Abstand zum oberen Rand, ab dem ältere Nachrichten geladen werden.
@@ -188,6 +204,8 @@ pub enum Message {
     OpenSpace(String),
     /// Hinweis „Öffnen“: Konto wechseln und Space öffnen.
     OpenIn(String, String),
+    /// Klick auf eine OS-Benachrichtigung: Fenster nach vorn, Space öffnen.
+    NotificationClicked(String, String),
     Page {
         seq: u64,
         older: bool,
@@ -814,6 +832,16 @@ fn handle(s: &mut State, message: Message) -> Task<Message> {
         Message::Emojis(account, names) => {
             s.custom_emojis.insert(account, names.into_iter().collect());
             Task::none()
+        }
+        Message::NotificationClicked(account, space) => {
+            let front = window::latest()
+                .and_then(|id| Task::batch([window::minimize(id, false), window::gain_focus(id)]));
+            let open = if s.account.as_ref() == Some(&account) {
+                update(s, Message::OpenSpace(space))
+            } else {
+                update(s, Message::OpenIn(account, space))
+            };
+            Task::batch([front, open])
         }
         Message::OpenIn(account, space) => {
             let select = update(s, Message::SelectAccount(account));
@@ -1713,14 +1741,24 @@ fn handle(s: &mut State, message: Message) -> Task<Message> {
     }
 }
 
-/// OS-Benachrichtigung in eigenem Thread (D-Bus/WinRT blockieren kurz).
+/// OS-Benachrichtigung in eigenem Thread: Anzeigen blockiert kurz (D-Bus/WinRT), danach wartet der Thread auf
+/// Klick oder Schließen. Klick auf den Text (Linux, macOS) oder „Öffnen“ (alle) öffnet den Space.
 fn notify(n: chatty_core::Notification) {
+    let tx = clicks().0.clone();
     std::thread::spawn(move || {
-        let _ = notify_rust::Notification::new()
+        let shown = notify_rust::Notification::new()
             .appname("chatty")
             .summary(&n.title)
             .body(&n.body)
+            .action("default", "Öffnen")
             .show();
+        if let Ok(handle) = shown {
+            handle.wait_for_action(|action| {
+                if action == "default" {
+                    let _ = tx.unbounded_send((n.account, n.space_id));
+                }
+            });
+        }
     });
 }
 
@@ -1776,7 +1814,15 @@ fn subscription(s: &State) -> Subscription<Message> {
         },
         _ => Message::Ignore,
     });
-    let mut subs = vec![events, focus, keys];
+    let clicked = Subscription::run(|| {
+        let rx = clicks().1.lock().ok().and_then(|mut r| r.take());
+        iced::futures::stream::unfold(rx, |rx| async move {
+            let mut rx = rx?;
+            let (account, space) = iced::futures::StreamExt::next(&mut rx).await?;
+            Some((Message::NotificationClicked(account, space), Some(rx)))
+        })
+    });
+    let mut subs = vec![events, focus, keys, clicked];
     // Seitenleiste ziehen: Mausbewegung nur abonnieren, solange gezogen wird.
     if s.resizing {
         subs.push(event::listen_with(|e, _, _| match e {
