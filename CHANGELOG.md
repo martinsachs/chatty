@@ -1,6 +1,6 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.2.7 – 2026-12-01
 
 **Neu** (beide Varianten)
 - Klick auf eine Desktop-Benachrichtigung holt chatty nach vorn und öffnet den Chat der Nachricht
