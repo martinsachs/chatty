@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.2.8 – 2026-12-02
+
+**Behoben**
+- Native Variante: Hochscrollen im Verlauf sprang ab etwa 300 px immer wieder nach unten.
+- Release: native AppImage wird wieder gebaut (neues `appimagetool` verlangt ausführbares `AppRun`).
+
 ## 0.2.7 – 2026-12-01
 
 **Neu** (beide Varianten)
