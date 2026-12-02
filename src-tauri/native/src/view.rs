@@ -368,7 +368,9 @@ fn center(s: &State) -> Element<'_, Message> {
         .on_scroll(Message::Scrolled)
         .height(Length::Fill)
         .width(Length::Fill);
-    let messages: Element<'_, Message> = if s.show_down {
+    // Immer im selben `stack`: wechselt der Widget-Baum um den Verlauf, verwirft iced dessen Scroll-Zustand
+    // und der Verlauf springt beim Erscheinen des Knopfs nach unten.
+    let down: Element<'_, Message> = if s.show_down {
         let down = button(text("↓").size(18).color(iced::Color::WHITE))
             .on_press(Message::ToBottom)
             .padding([4, 12])
@@ -381,10 +383,11 @@ fn center(s: &State) -> Element<'_, Message> {
                 },
                 ..button::Style::default()
             });
-        stack![messages, bottom_right(container(down).padding(16))].into()
+        bottom_right(container(down).padding(16)).into()
     } else {
-        messages.into()
+        iced::widget::space().into()
     };
+    let messages = stack![messages, down];
 
     let mut col = column![header];
     if let Some(r) = &s.update_available {
