@@ -103,7 +103,13 @@
     <div class="spacer"></div>
     {#if !chat.popout}
       <input class="search" placeholder="Suchen" bind:value={query} onkeydown={searchKey} />
-      <button class="icon-btn" title="In eigenem Fenster öffnen" onclick={popout}>⧉</button>
+      <!-- SVG statt „⧉“: Linux hat oft keine Schrift mit U+29C9 und zeigt ein leeres Kästchen. -->
+      <button class="icon-btn popout" title="In eigenem Fenster öffnen" aria-label="In eigenem Fenster öffnen" onclick={popout}>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="9" height="9" />
+          <rect x="5.5" y="5.5" width="9" height="9" />
+        </svg>
+      </button>
     {/if}
   </header>
   <div class="scroller">
@@ -169,6 +175,12 @@
   }
   .topic :global(a) {
     color: var(--link);
+  }
+  .popout svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
   }
   .name::before {
     content: var(--channel-prefix);
