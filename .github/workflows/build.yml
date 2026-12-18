@@ -47,7 +47,7 @@ jobs:
         run: cargo test --workspace
 
       # Bekannte Schwachstellen in Abhängigkeiten (RustSec, npm); Warnungen wie „unmaintained“ brechen nicht ab.
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: cargo-audit@0.23.0
       - name: cargo audit
@@ -96,7 +96,7 @@ jobs:
         with:
           workspaces: src-tauri
 
-      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
         with:
           tool: cargo-packager@0.11.8
 
