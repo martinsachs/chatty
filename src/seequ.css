@@ -65,6 +65,21 @@ html:root[data-theme="seequ"] .center > header .search {
   border: 1px solid var(--seequ-shadow);
   padding: 1px 4px;
 }
+/* Kanal-Header hinter dem Namen wie ein Fenstertitel „Kanal – Thema“: zwei Zeilen passen nicht in 28 px. */
+html:root[data-theme="seequ"] .center > header .title {
+  flex-direction: row;
+  align-items: baseline;
+}
+html:root[data-theme="seequ"] .center > header .topic {
+  color: inherit;
+}
+html:root[data-theme="seequ"] .center > header .topic::before {
+  content: "\00a0–\00a0";
+}
+html:root[data-theme="seequ"] .center > header .topic a {
+  color: inherit;
+  text-decoration: underline;
+}
 
 /* Nachrichtenfenster: „Name (12:34)“ in Farbe, Text darunter, ohne Avatare. */
 html:root[data-theme="seequ"] .msg {
